@@ -2,6 +2,8 @@
 #define TANTALUM_SOCKET_H
 
 #include <sys/socket.h>
+#include <sys/types.h>
+#include <stddef.h>
 
 /**
  * @brief Create an endpoint for communication and return a descriptor.
@@ -95,6 +97,52 @@ int tantalum_socket_accept(
     int socket_fd,
     struct sockaddr *address,
     socklen_t *address_length
+);
+
+/**
+ * @brief Initiate a connection on a socket.
+ * 
+ * @param socket_fd The socket descriptor.
+ * @param address Pointer to the target server address structure.
+ * @param address_length Size of the address structure in bytes.
+ * @return int Zero on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_connect(
+    int socket_fd,
+    const struct sockaddr *address,
+    socklen_t address_length
+);
+
+/**
+ * @brief Send data through a connected socket.
+ * 
+ * @param socket_fd The connected socket descriptor.
+ * @param buffer Pointer to the data buffer to send.
+ * @param length Number of bytes to send.
+ * @param flags Transmission flags (e.g., 0).
+ * @return ssize_t Number of bytes sent on success, or -1 on error (with errno set).
+ */
+ssize_t tantalum_socket_send(
+    int socket_fd,
+    const void *buffer,
+    size_t length,
+    int flags
+);
+
+/**
+ * @brief Receive data from a connected socket.
+ * 
+ * @param socket_fd The connected socket descriptor.
+ * @param buffer Pointer to the buffer to store received data.
+ * @param length Maximum number of bytes to receive.
+ * @param flags Reception flags (e.g., 0).
+ * @return ssize_t Number of bytes received on success, 0 on peer shutdown, or -1 on error (with errno set).
+ */
+ssize_t tantalum_socket_recv(
+    int socket_fd,
+    void *buffer,
+    size_t length,
+    int flags
 );
 
 #endif /* TANTALUM_SOCKET_H */

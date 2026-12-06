@@ -20,7 +20,13 @@ TEST_BIND_TARGET = test_bind_listen
 TEST_ACCEPT_SRC = tests/test_accept.c
 TEST_ACCEPT_TARGET = test_accept
 
-TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET)
+TEST_CONNECT_SRC = tests/test_connect.c
+TEST_CONNECT_TARGET = test_connect
+
+TEST_TRANSMIT_SRC = tests/test_transmit.c
+TEST_TRANSMIT_TARGET = test_transmit
+
+TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET) $(TEST_CONNECT_TARGET) $(TEST_TRANSMIT_TARGET)
 
 all: $(TARGET) $(TEST_TARGETS)
 
@@ -42,6 +48,12 @@ $(TEST_BIND_TARGET): $(TEST_BIND_SRC) $(TARGET)
 $(TEST_ACCEPT_TARGET): $(TEST_ACCEPT_SRC) $(TARGET)
 	$(CC) $(CFLAGS) $(TEST_ACCEPT_SRC) -L. -ltantalum -o $@
 
+$(TEST_CONNECT_TARGET): $(TEST_CONNECT_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_CONNECT_SRC) -L. -ltantalum -o $@
+
+$(TEST_TRANSMIT_TARGET): $(TEST_TRANSMIT_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_TRANSMIT_SRC) -L. -ltantalum -o $@
+
 test: all
 	@set -e; \
 	echo "========================================"; \
@@ -51,6 +63,8 @@ test: all
 	./$(TEST_ADDR_TARGET); \
 	./$(TEST_BIND_TARGET); \
 	./$(TEST_ACCEPT_TARGET); \
+	./$(TEST_CONNECT_TARGET); \
+	./$(TEST_TRANSMIT_TARGET); \
 	echo "========================================"; \
 	echo "All Tantalum tests passed successfully!"; \
 	echo "========================================"

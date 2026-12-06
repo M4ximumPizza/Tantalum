@@ -51,3 +51,29 @@ int tantalum_socket_accept(
 ) {
     return accept(socket_fd, address, address_length);
 }
+
+int tantalum_socket_connect(
+    int socket_fd,
+    const struct sockaddr *address,
+    socklen_t address_length
+) {
+    return connect(socket_fd, address, address_length);
+}
+
+ssize_t tantalum_socket_send(
+    int socket_fd,
+    const void *buffer,
+    size_t length,
+    int flags
+) {
+    return send(socket_fd, buffer, length, flags);
+}
+
+ssize_t tantalum_socket_recv(
+    int socket_fd,
+    void *buffer,
+    size_t length,
+    int flags
+) {
+    return recv(socket_fd, buffer, length, flags);
+}
