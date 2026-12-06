@@ -1,0 +1,56 @@
+CC = gcc
+CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -Iinclude -O2
+DEPFLAGS = -MMD -MP
+AR = ar
+ARFLAGS = rcs
+
+TARGET = libtantalum.a
+SRC = src/socket.c src/address.c
+OBJ = $(SRC:.c=.o)
+
+TEST_SOCKET_SRC = tests/test_socket.c
+TEST_SOCKET_TARGET = test_socket
+
+TEST_ADDR_SRC = tests/test_address.c
+TEST_ADDR_TARGET = test_address
+
+TEST_BIND_SRC = tests/test_bind_listen.c
+TEST_BIND_TARGET = test_bind_listen
+
+TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET)
+
+all: $(TARGET) $(TEST_TARGETS)
+
+$(TARGET): $(OBJ)
+	$(AR) $(ARFLAGS) $@ $^
+
+src/%.o: src/%.c
+	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
+
+$(TEST_SOCKET_TARGET): $(TEST_SOCKET_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_SOCKET_SRC) -L. -ltantalum -o $@
+
+$(TEST_ADDR_TARGET): $(TEST_ADDR_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_ADDR_SRC) -L. -ltantalum -o $@
+
+$(TEST_BIND_TARGET): $(TEST_BIND_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_BIND_SRC) -L. -ltantalum -o $@
+
+test: all
+	@set -e; \
+	echo "========================================"; \
+	echo "Running Tantalum Test Suite..."; \
+	echo "========================================"; \
+	./$(TEST_SOCKET_TARGET); \
+	./$(TEST_ADDR_TARGET); \
+	./$(TEST_BIND_TARGET); \
+	echo "========================================"; \
+	echo "All Tantalum tests passed successfully!"; \
+	echo "========================================"
+
+-include $(OBJ:.o=.d)
+
+clean:
+	rm -f $(OBJ) $(OBJ:.o=.d) $(TARGET) $(TEST_TARGETS)
+
+.PHONY: all clean test

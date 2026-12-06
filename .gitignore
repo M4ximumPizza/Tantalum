@@ -1,0 +1,18 @@
+# Build outputs
+*.o
+*.d
+*.a
+test_socket
+test_address
+test_bind_listen
+
+# Editor and IDE files
+.idea/
+.vscode/
+*~
+*.swp
+*.swo
+
+# OS metadata
+.DS_Store
+Thumbs.db
