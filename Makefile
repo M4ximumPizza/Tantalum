@@ -17,7 +17,10 @@ TEST_ADDR_TARGET = test_address
 TEST_BIND_SRC = tests/test_bind_listen.c
 TEST_BIND_TARGET = test_bind_listen
 
-TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET)
+TEST_ACCEPT_SRC = tests/test_accept.c
+TEST_ACCEPT_TARGET = test_accept
+
+TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET)
 
 all: $(TARGET) $(TEST_TARGETS)
 
@@ -36,6 +39,9 @@ $(TEST_ADDR_TARGET): $(TEST_ADDR_SRC) $(TARGET)
 $(TEST_BIND_TARGET): $(TEST_BIND_SRC) $(TARGET)
 	$(CC) $(CFLAGS) $(TEST_BIND_SRC) -L. -ltantalum -o $@
 
+$(TEST_ACCEPT_TARGET): $(TEST_ACCEPT_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_ACCEPT_SRC) -L. -ltantalum -o $@
+
 test: all
 	@set -e; \
 	echo "========================================"; \
@@ -44,6 +50,7 @@ test: all
 	./$(TEST_SOCKET_TARGET); \
 	./$(TEST_ADDR_TARGET); \
 	./$(TEST_BIND_TARGET); \
+	./$(TEST_ACCEPT_TARGET); \
 	echo "========================================"; \
 	echo "All Tantalum tests passed successfully!"; \
 	echo "========================================"

@@ -88,7 +88,7 @@ int tantalum_socket_listen(
  * 
  * @param socket_fd The listening socket descriptor.
  * @param address Pointer to sockaddr structure to receive peer address.
- * @param address_length Pointer to size of address structure.
+ * @param address_length Pointer to size of address structure (value-result).
  * @return int Non-negative client descriptor on success, or -1 on error (with errno set).
  */
 int tantalum_socket_accept(
