@@ -1,7 +1,12 @@
 #ifndef TANTALUM_ADDRESS_H
 #define TANTALUM_ADDRESS_H
 
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include <netinet/in.h>
+#include <netdb.h>
 #include <stdint.h>
 
 /**
@@ -31,5 +36,33 @@ int tantalum_address_parse_ipv6(
     struct sockaddr_in6 *address,
     uint16_t port
 );
+
+/**
+ * @brief Resolve a hostname/address and service/port into socket address structures.
+ * 
+ * Thin wrapper around getaddrinfo(). Returns 0 on success, or a non-zero
+ * EAI_* error code on failure (inspectable via gai_strerror()).
+ * 
+ * @param node Hostname or numeric IP string (or NULL depending on flags).
+ * @param service Service name (e.g., "http") or decimal port string (e.g., "8080").
+ * @param hints Optional criteria filtering family, socket type, protocol, and flags.
+ * @param result Output pointer receiving the head of the allocated addrinfo list.
+ * @return int Zero on success, or a non-zero getaddrinfo() error code.
+ */
+int tantalum_address_resolve(
+    const char *node,
+    const char *service,
+    const struct addrinfo *hints,
+    struct addrinfo **result
+);
+
+/**
+ * @brief Free an addrinfo linked list allocated by tantalum_address_resolve().
+ * 
+ * Thin wrapper around freeaddrinfo(). Safe to pass NULL.
+ * 
+ * @param result Pointer to the addrinfo list to release.
+ */
+void tantalum_address_free(struct addrinfo *result);
 
 #endif /* TANTALUM_ADDRESS_H */

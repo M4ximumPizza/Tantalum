@@ -32,7 +32,10 @@ TEST_SHUTDOWN_TARGET = test_shutdown
 TEST_METADATA_SRC = tests/test_metadata.c
 TEST_METADATA_TARGET = test_metadata
 
-TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET) $(TEST_CONNECT_TARGET) $(TEST_TRANSMIT_TARGET) $(TEST_SHUTDOWN_TARGET) $(TEST_METADATA_TARGET)
+TEST_RESOLVE_SRC = tests/test_resolve.c
+TEST_RESOLVE_TARGET = test_resolve
+
+TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET) $(TEST_CONNECT_TARGET) $(TEST_TRANSMIT_TARGET) $(TEST_SHUTDOWN_TARGET) $(TEST_METADATA_TARGET) $(TEST_RESOLVE_TARGET)
 
 all: $(TARGET) $(TEST_TARGETS)
 
@@ -66,6 +69,9 @@ $(TEST_SHUTDOWN_TARGET): $(TEST_SHUTDOWN_SRC) $(TARGET)
 $(TEST_METADATA_TARGET): $(TEST_METADATA_SRC) $(TARGET)
 	$(CC) $(CFLAGS) $(TEST_METADATA_SRC) -L. -ltantalum -o $@
 
+$(TEST_RESOLVE_TARGET): $(TEST_RESOLVE_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_RESOLVE_SRC) -L. -ltantalum -o $@
+
 test: all
 	@set -e; \
 	echo "========================================"; \
@@ -79,6 +85,7 @@ test: all
 	./$(TEST_TRANSMIT_TARGET); \
 	./$(TEST_SHUTDOWN_TARGET); \
 	./$(TEST_METADATA_TARGET); \
+	./$(TEST_RESOLVE_TARGET); \
 	echo "========================================"; \
 	echo "All Tantalum tests passed successfully!"; \
 	echo "========================================"
