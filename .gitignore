@@ -8,6 +8,9 @@ test_bind_listen
 test_accept
 test_connect
 test_transmit
+test_metadata
+test_resolve
+test_shutdown
 
 # Editor and IDE files
 .idea/
