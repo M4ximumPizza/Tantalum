@@ -5,6 +5,10 @@ int tantalum_socket_create(int domain, int type, int protocol) {
     return socket(domain, type, protocol);
 }
 
+int tantalum_socket_shutdown(int socket_fd, int how) {
+    return shutdown(socket_fd, how);
+}
+
 int tantalum_socket_close(int socket_fd) {
     return close(socket_fd);
 }

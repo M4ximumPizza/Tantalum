@@ -16,6 +16,19 @@
 int tantalum_socket_create(int domain, int type, int protocol);
 
 /**
+ * @brief Shut down part or all of a full-duplex socket connection.
+ * 
+ * Supports SHUT_RD (disable further receives), SHUT_WR (disable further
+ * sends), and SHUT_RDWR (disable both receives and sends). Preserves native
+ * POSIX shutdown() behavior and errno reporting without closing the descriptor.
+ * 
+ * @param socket_fd The connected socket descriptor.
+ * @param how Shutdown mode (SHUT_RD, SHUT_WR, or SHUT_RDWR).
+ * @return int Zero on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_shutdown(int socket_fd, int how);
+
+/**
  * @brief Close a socket descriptor.
  * 
  * @param socket_fd The socket descriptor to close.

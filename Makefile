@@ -26,7 +26,10 @@ TEST_CONNECT_TARGET = test_connect
 TEST_TRANSMIT_SRC = tests/test_transmit.c
 TEST_TRANSMIT_TARGET = test_transmit
 
-TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET) $(TEST_CONNECT_TARGET) $(TEST_TRANSMIT_TARGET)
+TEST_SHUTDOWN_SRC = tests/test_shutdown.c
+TEST_SHUTDOWN_TARGET = test_shutdown
+
+TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET) $(TEST_CONNECT_TARGET) $(TEST_TRANSMIT_TARGET) $(TEST_SHUTDOWN_TARGET)
 
 all: $(TARGET) $(TEST_TARGETS)
 
@@ -54,6 +57,9 @@ $(TEST_CONNECT_TARGET): $(TEST_CONNECT_SRC) $(TARGET)
 $(TEST_TRANSMIT_TARGET): $(TEST_TRANSMIT_SRC) $(TARGET)
 	$(CC) $(CFLAGS) $(TEST_TRANSMIT_SRC) -L. -ltantalum -o $@
 
+$(TEST_SHUTDOWN_TARGET): $(TEST_SHUTDOWN_SRC) $(TARGET)
+	$(CC) $(CFLAGS) $(TEST_SHUTDOWN_SRC) -L. -ltantalum -o $@
+
 test: all
 	@set -e; \
 	echo "========================================"; \
@@ -65,6 +71,7 @@ test: all
 	./$(TEST_ACCEPT_TARGET); \
 	./$(TEST_CONNECT_TARGET); \
 	./$(TEST_TRANSMIT_TARGET); \
+	./$(TEST_SHUTDOWN_TARGET); \
 	echo "========================================"; \
 	echo "All Tantalum tests passed successfully!"; \
 	echo "========================================"
