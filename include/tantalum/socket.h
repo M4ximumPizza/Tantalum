@@ -158,4 +158,32 @@ ssize_t tantalum_socket_recv(
     int flags
 );
 
+/**
+ * @brief Retrieve the local address currently bound to a socket.
+ * 
+ * @param socket_fd The socket descriptor.
+ * @param address Pointer to a sockaddr buffer (e.g., sockaddr_in, sockaddr_in6, or sockaddr_storage).
+ * @param address_length Pointer to size of the address buffer in bytes (value-result).
+ * @return int Zero on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_get_local_address(
+    int socket_fd,
+    struct sockaddr *address,
+    socklen_t *address_length
+);
+
+/**
+ * @brief Retrieve the address of the remote peer connected to a socket.
+ * 
+ * @param socket_fd The connected socket descriptor.
+ * @param address Pointer to a sockaddr buffer (e.g., sockaddr_in, sockaddr_in6, or sockaddr_storage).
+ * @param address_length Pointer to size of the address buffer in bytes (value-result).
+ * @return int Zero on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_get_peer_address(
+    int socket_fd,
+    struct sockaddr *address,
+    socklen_t *address_length
+);
+
 #endif /* TANTALUM_SOCKET_H */

@@ -81,3 +81,19 @@ ssize_t tantalum_socket_recv(
 ) {
     return recv(socket_fd, buffer, length, flags);
 }
+
+int tantalum_socket_get_local_address(
+    int socket_fd,
+    struct sockaddr *address,
+    socklen_t *address_length
+) {
+    return getsockname(socket_fd, address, address_length);
+}
+
+int tantalum_socket_get_peer_address(
+    int socket_fd,
+    struct sockaddr *address,
+    socklen_t *address_length
+) {
+    return getpeername(socket_fd, address, address_length);
+}
