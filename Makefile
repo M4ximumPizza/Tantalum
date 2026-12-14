@@ -1,98 +1,67 @@
-CC = gcc
-CFLAGS = -Wall -Wextra -Wpedantic -std=c11 -Iinclude -O2
-DEPFLAGS = -MMD -MP
-AR = ar
-ARFLAGS = rcs
+CC       := gcc
+AR       := ar
 
-TARGET = libtantalum.a
-SRC = src/socket.c src/address.c
-OBJ = $(SRC:.c=.o)
+CFLAGS   := -Wall -Wextra -Wpedantic -std=c11 -O2
+CPPFLAGS := -D_POSIX_C_SOURCE=200112L -Iinclude
+DEPFLAGS := -MMD -MP
 
-TEST_SOCKET_SRC = tests/test_socket.c
-TEST_SOCKET_TARGET = test_socket
+ARFLAGS  := rcs
 
-TEST_ADDR_SRC = tests/test_address.c
-TEST_ADDR_TARGET = test_address
+BUILD    := build
+OBJ_DIR  := $(BUILD)/obj
+LIB_DIR  := $(BUILD)/lib
+TEST_DIR := $(BUILD)/tests
 
-TEST_BIND_SRC = tests/test_bind_listen.c
-TEST_BIND_TARGET = test_bind_listen
+LIB      := $(LIB_DIR)/libtantalum.a
 
-TEST_ACCEPT_SRC = tests/test_accept.c
-TEST_ACCEPT_TARGET = test_accept
+LIB_SRC  := $(wildcard src/*.c)
+LIB_OBJ  := $(patsubst src/%.c,$(OBJ_DIR)/%.o,$(LIB_SRC))
+LIB_DEP  := $(LIB_OBJ:.o=.d)
 
-TEST_CONNECT_SRC = tests/test_connect.c
-TEST_CONNECT_TARGET = test_connect
+TEST_SRC := $(wildcard tests/test_*.c)
+TEST_BIN := $(patsubst tests/%.c,$(TEST_DIR)/%,$(TEST_SRC))
+TEST_DEP := $(TEST_BIN:=.d)
 
-TEST_TRANSMIT_SRC = tests/test_transmit.c
-TEST_TRANSMIT_TARGET = test_transmit
+.DEFAULT_GOAL := all
 
-TEST_SHUTDOWN_SRC = tests/test_shutdown.c
-TEST_SHUTDOWN_TARGET = test_shutdown
+.PHONY: all library tests test clean rebuild
 
-TEST_METADATA_SRC = tests/test_metadata.c
-TEST_METADATA_TARGET = test_metadata
+all: $(LIB) $(TEST_BIN)
 
-TEST_RESOLVE_SRC = tests/test_resolve.c
-TEST_RESOLVE_TARGET = test_resolve
+library: $(LIB)
 
-TEST_TARGETS = $(TEST_SOCKET_TARGET) $(TEST_ADDR_TARGET) $(TEST_BIND_TARGET) $(TEST_ACCEPT_TARGET) $(TEST_CONNECT_TARGET) $(TEST_TRANSMIT_TARGET) $(TEST_SHUTDOWN_TARGET) $(TEST_METADATA_TARGET) $(TEST_RESOLVE_TARGET)
+tests: $(TEST_BIN)
 
-all: $(TARGET) $(TEST_TARGETS)
+$(OBJ_DIR) $(LIB_DIR) $(TEST_DIR):
+	@mkdir -p $@
 
-$(TARGET): $(OBJ)
+$(OBJ_DIR)/%.o: src/%.c | $(OBJ_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
+
+$(LIB): $(LIB_OBJ) | $(LIB_DIR)
 	$(AR) $(ARFLAGS) $@ $^
 
-src/%.o: src/%.c
-	$(CC) $(CFLAGS) $(DEPFLAGS) -c $< -o $@
-
-$(TEST_SOCKET_TARGET): $(TEST_SOCKET_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_SOCKET_SRC) -L. -ltantalum -o $@
-
-$(TEST_ADDR_TARGET): $(TEST_ADDR_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_ADDR_SRC) -L. -ltantalum -o $@
-
-$(TEST_BIND_TARGET): $(TEST_BIND_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_BIND_SRC) -L. -ltantalum -o $@
-
-$(TEST_ACCEPT_TARGET): $(TEST_ACCEPT_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_ACCEPT_SRC) -L. -ltantalum -o $@
-
-$(TEST_CONNECT_TARGET): $(TEST_CONNECT_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_CONNECT_SRC) -L. -ltantalum -o $@
-
-$(TEST_TRANSMIT_TARGET): $(TEST_TRANSMIT_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_TRANSMIT_SRC) -L. -ltantalum -o $@
-
-$(TEST_SHUTDOWN_TARGET): $(TEST_SHUTDOWN_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_SHUTDOWN_SRC) -L. -ltantalum -o $@
-
-$(TEST_METADATA_TARGET): $(TEST_METADATA_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_METADATA_SRC) -L. -ltantalum -o $@
-
-$(TEST_RESOLVE_TARGET): $(TEST_RESOLVE_SRC) $(TARGET)
-	$(CC) $(CFLAGS) $(TEST_RESOLVE_SRC) -L. -ltantalum -o $@
+$(TEST_DIR)/%: tests/%.c $(LIB) | $(TEST_DIR)
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(DEPFLAGS) -MF $@.d $< -L$(LIB_DIR) -ltantalum -o $@
 
 test: all
+	@echo "========================================"
+	@echo "Running Tantalum Test Suite..."
+	@echo "========================================"
 	@set -e; \
-	echo "========================================"; \
-	echo "Running Tantalum Test Suite..."; \
-	echo "========================================"; \
-	./$(TEST_SOCKET_TARGET); \
-	./$(TEST_ADDR_TARGET); \
-	./$(TEST_BIND_TARGET); \
-	./$(TEST_ACCEPT_TARGET); \
-	./$(TEST_CONNECT_TARGET); \
-	./$(TEST_TRANSMIT_TARGET); \
-	./$(TEST_SHUTDOWN_TARGET); \
-	./$(TEST_METADATA_TARGET); \
-	./$(TEST_RESOLVE_TARGET); \
+	for test in $(TEST_BIN); do \
+		echo ""; \
+		echo "Running $$(basename "$$test")..."; \
+		"$$test"; \
+	done; \
+	echo ""; \
 	echo "========================================"; \
 	echo "All Tantalum tests passed successfully!"; \
 	echo "========================================"
 
--include $(OBJ:.o=.d)
-
 clean:
-	rm -f $(OBJ) $(OBJ:.o=.d) $(TARGET) $(TEST_TARGETS)
+	rm -rf $(BUILD)
 
-.PHONY: all clean test
+rebuild: clean all
+
+-include $(LIB_DEP) $(TEST_DEP)

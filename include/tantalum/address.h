@@ -7,6 +7,7 @@
 
 #include <netinet/in.h>
 #include <netdb.h>
+#include <netdb.h>
 #include <stdint.h>
 
 /**
