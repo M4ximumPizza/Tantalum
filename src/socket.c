@@ -5,7 +5,44 @@
 #include "tantalum/socket.h"
 #include <errno.h>
 #include <fcntl.h>
+#include <limits.h>
+#include <sys/socket.h>
+#include <sys/time.h>
 #include <unistd.h>
+
+static int socket_set_timeout(int socket_fd, int option, int timeout_ms) {
+    if (timeout_ms < 0) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    struct timeval tv;
+    memset(&tv, 0, sizeof(tv));
+    tv.tv_sec = (time_t)(timeout_ms / 1000);
+    tv.tv_usec = (suseconds_t)((timeout_ms % 1000) * 1000);
+
+    return setsockopt(socket_fd, SOL_SOCKET, option, &tv, sizeof(tv));
+}
+
+static int socket_get_timeout(int socket_fd, int option) {
+    struct timeval tv;
+    socklen_t length = sizeof(tv);
+
+    memset(&tv, 0, sizeof(tv));
+    if (getsockopt(socket_fd, SOL_SOCKET, option, &tv, &length) < 0) {
+        return -1;
+    }
+
+    long long total_ms = ((long long)tv.tv_sec * 1000LL) + ((long long)tv.tv_usec / 1000LL);
+    if (total_ms < 0) {
+        return 0;
+    }
+    if (total_ms > INT_MAX) {
+        return INT_MAX;
+    }
+
+    return (int)total_ms;
+}
 
 int tantalum_socket_create(int domain, int type, int protocol) {
     return socket(domain, type, protocol);
@@ -159,6 +196,22 @@ int tantalum_socket_set_nonblocking(int socket_fd, int enabled) {
     }
 
     return 0;
+}
+
+int tantalum_socket_set_receive_timeout(int socket_fd, int timeout_ms) {
+    return socket_set_timeout(socket_fd, SO_RCVTIMEO, timeout_ms);
+}
+
+int tantalum_socket_get_receive_timeout(int socket_fd) {
+    return socket_get_timeout(socket_fd, SO_RCVTIMEO);
+}
+
+int tantalum_socket_set_send_timeout(int socket_fd, int timeout_ms) {
+    return socket_set_timeout(socket_fd, SO_SNDTIMEO, timeout_ms);
+}
+
+int tantalum_socket_get_send_timeout(int socket_fd) {
+    return socket_get_timeout(socket_fd, SO_SNDTIMEO);
 }
 
 int tantalum_socket_get_local_address(

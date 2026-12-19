@@ -5,6 +5,7 @@
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <stddef.h>
+#include <string.h>
 
 /**
  * @brief Create an endpoint for communication and return a descriptor.
@@ -215,9 +216,6 @@ int tantalum_socket_poll(
 /**
  * @brief Query whether non-blocking mode (O_NONBLOCK) is enabled on a socket.
  * 
- * Uses fcntl(socket_fd, F_GETFL) to inspect file status flags without modifying them.
- * If fcntl() fails, errno is preserved and -1 is returned.
- * 
  * @param socket_fd The socket descriptor to inspect.
  * @return int 1 if O_NONBLOCK is enabled, 0 if disabled, or -1 on error (with errno set).
  */
@@ -226,16 +224,51 @@ int tantalum_socket_get_nonblocking(int socket_fd);
 /**
  * @brief Enable or disable non-blocking mode (O_NONBLOCK) on a socket.
  * 
- * Reads existing file status flags via F_GETFL, updates only the O_NONBLOCK bit
- * (treating any nonzero enabled value as enabled, and zero as disabled), and writes
- * the updated flags via F_SETFL so other file status flags remain intact.
- * If fcntl() fails, errno is preserved and -1 is returned.
- * 
  * @param socket_fd The socket descriptor to modify.
  * @param enabled Nonzero to enable O_NONBLOCK, or 0 to disable O_NONBLOCK.
  * @return int 0 on success, or -1 on error (with errno set).
  */
 int tantalum_socket_set_nonblocking(int socket_fd, int enabled);
+
+/**
+ * @brief Set the receive timeout (SO_RCVTIMEO) on a socket in milliseconds.
+ * 
+ * A timeout of 0 disables the receive timeout (blocks indefinitely). Negative
+ * timeouts fail with -1 and errno set to EINVAL.
+ * 
+ * @param socket_fd The socket descriptor to configure.
+ * @param timeout_ms Receive timeout in milliseconds (>= 0).
+ * @return int 0 on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_set_receive_timeout(int socket_fd, int timeout_ms);
+
+/**
+ * @brief Get the receive timeout (SO_RCVTIMEO) configured on a socket in milliseconds.
+ * 
+ * @param socket_fd The socket descriptor to query.
+ * @return int Timeout in milliseconds on success (0 if disabled), or -1 on error (with errno set).
+ */
+int tantalum_socket_get_receive_timeout(int socket_fd);
+
+/**
+ * @brief Set the send timeout (SO_SNDTIMEO) on a socket in milliseconds.
+ * 
+ * A timeout of 0 disables the send timeout (blocks indefinitely). Negative
+ * timeouts fail with -1 and errno set to EINVAL.
+ * 
+ * @param socket_fd The socket descriptor to configure.
+ * @param timeout_ms Send timeout in milliseconds (>= 0).
+ * @return int 0 on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_set_send_timeout(int socket_fd, int timeout_ms);
+
+/**
+ * @brief Get the send timeout (SO_SNDTIMEO) configured on a socket in milliseconds.
+ * 
+ * @param socket_fd The socket descriptor to query.
+ * @return int Timeout in milliseconds on success (0 if disabled), or -1 on error (with errno set).
+ */
+int tantalum_socket_get_send_timeout(int socket_fd);
 
 /**
  * @brief Retrieve the local address currently bound to a socket.
