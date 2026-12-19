@@ -4,6 +4,7 @@
 
 #include "tantalum/socket.h"
 #include <errno.h>
+#include <fcntl.h>
 #include <unistd.h>
 
 int tantalum_socket_create(int domain, int type, int protocol) {
@@ -130,6 +131,34 @@ int tantalum_socket_poll(
     int timeout
 ) {
     return poll(fds, nfds, timeout);
+}
+
+int tantalum_socket_get_nonblocking(int socket_fd) {
+    int flags = fcntl(socket_fd, F_GETFL);
+    if (flags < 0) {
+        return -1;
+    }
+
+    return (flags & O_NONBLOCK) ? 1 : 0;
+}
+
+int tantalum_socket_set_nonblocking(int socket_fd, int enabled) {
+    int flags = fcntl(socket_fd, F_GETFL);
+    if (flags < 0) {
+        return -1;
+    }
+
+    if (enabled != 0) {
+        flags |= O_NONBLOCK;
+    } else {
+        flags &= ~O_NONBLOCK;
+    }
+
+    if (fcntl(socket_fd, F_SETFL, flags) < 0) {
+        return -1;
+    }
+
+    return 0;
 }
 
 int tantalum_socket_get_local_address(

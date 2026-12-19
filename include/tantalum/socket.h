@@ -199,23 +199,43 @@ ssize_t tantalum_socket_recvfrom(
 /**
  * @brief Monitor file descriptors for I/O readiness events.
  * 
- * Thin POSIX wrapper around poll(). Does not run an internal poll loop,
- * retry on EINTR, or manage event state. Negative pollfd.fd entries are
- * ignored by POSIX poll() with revents set to 0.
- * 
  * @param fds Array of pollfd structures specifying descriptors and requested events.
  * @param nfds Number of entries in the fds array.
  * @param timeout Timeout in milliseconds: 0 for immediate return, > 0 for bounded
  *                wait, or -1 to block indefinitely until an event occurs.
  * @return int Positive count of descriptors with non-zero revents, 0 if timed out
- *         with no ready descriptors, or -1 on error (with errno set: e.g.,
- *         EINVAL, EFAULT, ENOMEM, EINTR).
+ *         with no ready descriptors, or -1 on error (with errno set).
  */
 int tantalum_socket_poll(
     struct pollfd *fds,
     nfds_t nfds,
     int timeout
 );
+
+/**
+ * @brief Query whether non-blocking mode (O_NONBLOCK) is enabled on a socket.
+ * 
+ * Uses fcntl(socket_fd, F_GETFL) to inspect file status flags without modifying them.
+ * If fcntl() fails, errno is preserved and -1 is returned.
+ * 
+ * @param socket_fd The socket descriptor to inspect.
+ * @return int 1 if O_NONBLOCK is enabled, 0 if disabled, or -1 on error (with errno set).
+ */
+int tantalum_socket_get_nonblocking(int socket_fd);
+
+/**
+ * @brief Enable or disable non-blocking mode (O_NONBLOCK) on a socket.
+ * 
+ * Reads existing file status flags via F_GETFL, updates only the O_NONBLOCK bit
+ * (treating any nonzero enabled value as enabled, and zero as disabled), and writes
+ * the updated flags via F_SETFL so other file status flags remain intact.
+ * If fcntl() fails, errno is preserved and -1 is returned.
+ * 
+ * @param socket_fd The socket descriptor to modify.
+ * @param enabled Nonzero to enable O_NONBLOCK, or 0 to disable O_NONBLOCK.
+ * @return int 0 on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_set_nonblocking(int socket_fd, int enabled);
 
 /**
  * @brief Retrieve the local address currently bound to a socket.
