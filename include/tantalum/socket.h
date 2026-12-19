@@ -1,6 +1,7 @@
 #ifndef TANTALUM_SOCKET_H
 #define TANTALUM_SOCKET_H
 
+#include <poll.h>
 #include <sys/socket.h>
 #include <sys/types.h>
 #include <stddef.h>
@@ -177,13 +178,6 @@ ssize_t tantalum_socket_sendto(
 /**
  * @brief Receive a datagram from a socket and optionally retrieve the sender's address.
  * 
- * Thin POSIX wrapper around recvfrom(). Supports IPv4 and IPv6 sender addresses,
- * allows NULL src_addr and addrlen when sender identity is not needed, performs
- * no hidden receive loops, and preserves native POSIX error codes via errno.
- * 
- * Important: On UDP sockets, a return value of 0 indicates a valid zero-length
- * datagram, not an end-of-stream / peer disconnect condition.
- * 
  * @param sockfd Socket file descriptor (e.g., SOCK_DGRAM).
  * @param buf Pointer to buffer receiving datagram bytes. May be NULL only when len == 0.
  * @param len Maximum number of bytes to store in buf.
@@ -200,6 +194,27 @@ ssize_t tantalum_socket_recvfrom(
     int flags,
     struct sockaddr *src_addr,
     socklen_t *addrlen
+);
+
+/**
+ * @brief Monitor file descriptors for I/O readiness events.
+ * 
+ * Thin POSIX wrapper around poll(). Does not run an internal poll loop,
+ * retry on EINTR, or manage event state. Negative pollfd.fd entries are
+ * ignored by POSIX poll() with revents set to 0.
+ * 
+ * @param fds Array of pollfd structures specifying descriptors and requested events.
+ * @param nfds Number of entries in the fds array.
+ * @param timeout Timeout in milliseconds: 0 for immediate return, > 0 for bounded
+ *                wait, or -1 to block indefinitely until an event occurs.
+ * @return int Positive count of descriptors with non-zero revents, 0 if timed out
+ *         with no ready descriptors, or -1 on error (with errno set: e.g.,
+ *         EINVAL, EFAULT, ENOMEM, EINTR).
+ */
+int tantalum_socket_poll(
+    struct pollfd *fds,
+    nfds_t nfds,
+    int timeout
 );
 
 /**

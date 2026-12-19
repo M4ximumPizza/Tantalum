@@ -124,6 +124,14 @@ ssize_t tantalum_socket_recvfrom(
     return recvfrom(sockfd, buf, len, flags, src_addr, addrlen);
 }
 
+int tantalum_socket_poll(
+    struct pollfd *fds,
+    nfds_t nfds,
+    int timeout
+) {
+    return poll(fds, nfds, timeout);
+}
+
 int tantalum_socket_get_local_address(
     int socket_fd,
     struct sockaddr *address,
