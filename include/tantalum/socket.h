@@ -271,6 +271,40 @@ int tantalum_socket_set_send_timeout(int socket_fd, int timeout_ms);
 int tantalum_socket_get_send_timeout(int socket_fd);
 
 /**
+ * @brief Set the receive buffer size (SO_RCVBUF) on a socket in bytes.
+ * 
+ * @param socket_fd The socket descriptor to configure.
+ * @param size Requested receive buffer size in bytes (> 0).
+ * @return int 0 on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_set_receive_buffer_size(int socket_fd, int size);
+
+/**
+ * @brief Get the receive buffer size (SO_RCVBUF) configured on a socket in bytes.
+ * 
+ * @param socket_fd The socket descriptor to query.
+ * @return int Receive buffer size in bytes on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_get_receive_buffer_size(int socket_fd);
+
+/**
+ * @brief Set the send buffer size (SO_SNDBUF) on a socket in bytes.
+ * 
+ * @param socket_fd The socket descriptor to configure.
+ * @param size Requested send buffer size in bytes (> 0).
+ * @return int 0 on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_set_send_buffer_size(int socket_fd, int size);
+
+/**
+ * @brief Get the send buffer size (SO_SNDBUF) configured on a socket in bytes.
+ * 
+ * @param socket_fd The socket descriptor to query.
+ * @return int Send buffer size in bytes on success, or -1 on error (with errno set).
+ */
+int tantalum_socket_get_send_buffer_size(int socket_fd);
+
+/**
  * @brief Retrieve the local address currently bound to a socket.
  * 
  * @param socket_fd The socket descriptor.

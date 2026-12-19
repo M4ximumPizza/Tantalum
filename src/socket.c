@@ -6,6 +6,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <limits.h>
+#include <string.h>
 #include <sys/socket.h>
 #include <sys/time.h>
 #include <unistd.h>
@@ -212,6 +213,46 @@ int tantalum_socket_set_send_timeout(int socket_fd, int timeout_ms) {
 
 int tantalum_socket_get_send_timeout(int socket_fd) {
     return socket_get_timeout(socket_fd, SO_SNDTIMEO);
+}
+
+int tantalum_socket_set_receive_buffer_size(int socket_fd, int size) {
+    if (size <= 0) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    return setsockopt(socket_fd, SOL_SOCKET, SO_RCVBUF, &size, sizeof(size));
+}
+
+int tantalum_socket_get_receive_buffer_size(int socket_fd) {
+    int size = 0;
+    socklen_t length = sizeof(size);
+
+    if (getsockopt(socket_fd, SOL_SOCKET, SO_RCVBUF, &size, &length) < 0) {
+        return -1;
+    }
+
+    return size;
+}
+
+int tantalum_socket_set_send_buffer_size(int socket_fd, int size) {
+    if (size <= 0) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    return setsockopt(socket_fd, SOL_SOCKET, SO_SNDBUF, &size, sizeof(size));
+}
+
+int tantalum_socket_get_send_buffer_size(int socket_fd) {
+    int size = 0;
+    socklen_t length = sizeof(size);
+
+    if (getsockopt(socket_fd, SOL_SOCKET, SO_SNDBUF, &size, &length) < 0) {
+        return -1;
+    }
+
+    return size;
 }
 
 int tantalum_socket_get_local_address(
