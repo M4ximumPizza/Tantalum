@@ -18,10 +18,6 @@ int tantalum_socket_create(int domain, int type, int protocol);
 /**
  * @brief Shut down part or all of a full-duplex socket connection.
  * 
- * Supports SHUT_RD (disable further receives), SHUT_WR (disable further
- * sends), and SHUT_RDWR (disable both receives and sends). Preserves native
- * POSIX shutdown() behavior and errno reporting without closing the descriptor.
- * 
  * @param socket_fd The connected socket descriptor.
  * @param how Shutdown mode (SHUT_RD, SHUT_WR, or SHUT_RDWR).
  * @return int Zero on success, or -1 on error (with errno set).
@@ -159,10 +155,34 @@ ssize_t tantalum_socket_recv(
 );
 
 /**
+ * @brief Transmit a datagram to a specified destination address.
+ * 
+ * Thin POSIX wrapper around sendto(). Supports IPv4 and IPv6 destination
+ * addresses without adding hidden send loops or altering native errno values.
+ * 
+ * @param sockfd Socket file descriptor (e.g., SOCK_DGRAM).
+ * @param buf Pointer to the data buffer to transmit. May be NULL only when len == 0.
+ * @param len Number of bytes to transmit.
+ * @param flags Optional transmission flags (e.g., 0 or MSG_DONTWAIT).
+ * @param dest_addr Destination socket address (struct sockaddr_in or sockaddr_in6 cast to sockaddr).
+ * @param addrlen Size of the destination address structure in bytes.
+ * @return ssize_t Number of bytes transmitted on success, or -1 on error (with errno set:
+ *         e.g., EBADF, EFAULT, EINVAL, EMSGSIZE, ENOTSOCK, EAGAIN/EWOULDBLOCK, EINTR).
+ */
+ssize_t tantalum_socket_sendto(
+    int sockfd,
+    const void *buf,
+    size_t len,
+    int flags,
+    const struct sockaddr *dest_addr,
+    socklen_t addrlen
+);
+
+/**
  * @brief Retrieve the local address currently bound to a socket.
  * 
  * @param socket_fd The socket descriptor.
- * @param address Pointer to a sockaddr buffer (e.g., sockaddr_in, sockaddr_in6, or sockaddr_storage).
+ * @param address Pointer to a sockaddr buffer to receive the local address.
  * @param address_length Pointer to size of the address buffer in bytes (value-result).
  * @return int Zero on success, or -1 on error (with errno set).
  */
@@ -176,7 +196,7 @@ int tantalum_socket_get_local_address(
  * @brief Retrieve the address of the remote peer connected to a socket.
  * 
  * @param socket_fd The connected socket descriptor.
- * @param address Pointer to a sockaddr buffer (e.g., sockaddr_in, sockaddr_in6, or sockaddr_storage).
+ * @param address Pointer to a sockaddr buffer to receive the peer address.
  * @param address_length Pointer to size of the address buffer in bytes (value-result).
  * @return int Zero on success, or -1 on error (with errno set).
  */

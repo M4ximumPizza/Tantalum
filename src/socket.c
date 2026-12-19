@@ -1,4 +1,9 @@
+#ifndef _POSIX_C_SOURCE
+#define _POSIX_C_SOURCE 200809L
+#endif
+
 #include "tantalum/socket.h"
+#include <errno.h>
 #include <unistd.h>
 
 int tantalum_socket_create(int domain, int type, int protocol) {
@@ -80,6 +85,22 @@ ssize_t tantalum_socket_recv(
     int flags
 ) {
     return recv(socket_fd, buffer, length, flags);
+}
+
+ssize_t tantalum_socket_sendto(
+    int sockfd,
+    const void *buf,
+    size_t len,
+    int flags,
+    const struct sockaddr *dest_addr,
+    socklen_t addrlen
+) {
+    if (sockfd < 0 || dest_addr == NULL || addrlen == 0 || (len > 0 && buf == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    return sendto(sockfd, buf, len, flags, dest_addr, addrlen);
 }
 
 int tantalum_socket_get_local_address(
