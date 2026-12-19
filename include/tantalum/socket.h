@@ -157,17 +157,13 @@ ssize_t tantalum_socket_recv(
 /**
  * @brief Transmit a datagram to a specified destination address.
  * 
- * Thin POSIX wrapper around sendto(). Supports IPv4 and IPv6 destination
- * addresses without adding hidden send loops or altering native errno values.
- * 
  * @param sockfd Socket file descriptor (e.g., SOCK_DGRAM).
  * @param buf Pointer to the data buffer to transmit. May be NULL only when len == 0.
  * @param len Number of bytes to transmit.
  * @param flags Optional transmission flags (e.g., 0 or MSG_DONTWAIT).
  * @param dest_addr Destination socket address (struct sockaddr_in or sockaddr_in6 cast to sockaddr).
  * @param addrlen Size of the destination address structure in bytes.
- * @return ssize_t Number of bytes transmitted on success, or -1 on error (with errno set:
- *         e.g., EBADF, EFAULT, EINVAL, EMSGSIZE, ENOTSOCK, EAGAIN/EWOULDBLOCK, EINTR).
+ * @return ssize_t Number of bytes transmitted on success, or -1 on error (with errno set).
  */
 ssize_t tantalum_socket_sendto(
     int sockfd,
@@ -176,6 +172,34 @@ ssize_t tantalum_socket_sendto(
     int flags,
     const struct sockaddr *dest_addr,
     socklen_t addrlen
+);
+
+/**
+ * @brief Receive a datagram from a socket and optionally retrieve the sender's address.
+ * 
+ * Thin POSIX wrapper around recvfrom(). Supports IPv4 and IPv6 sender addresses,
+ * allows NULL src_addr and addrlen when sender identity is not needed, performs
+ * no hidden receive loops, and preserves native POSIX error codes via errno.
+ * 
+ * Important: On UDP sockets, a return value of 0 indicates a valid zero-length
+ * datagram, not an end-of-stream / peer disconnect condition.
+ * 
+ * @param sockfd Socket file descriptor (e.g., SOCK_DGRAM).
+ * @param buf Pointer to buffer receiving datagram bytes. May be NULL only when len == 0.
+ * @param len Maximum number of bytes to store in buf.
+ * @param flags Optional reception flags (e.g., 0 or MSG_DONTWAIT).
+ * @param src_addr Optional pointer to sockaddr structure to receive sender address, or NULL.
+ * @param addrlen Value-result pointer to size of src_addr (required when src_addr != NULL).
+ * @return ssize_t Number of bytes received (including 0 for a valid empty datagram),
+ *         or -1 on error (with errno set).
+ */
+ssize_t tantalum_socket_recvfrom(
+    int sockfd,
+    void *buf,
+    size_t len,
+    int flags,
+    struct sockaddr *src_addr,
+    socklen_t *addrlen
 );
 
 /**

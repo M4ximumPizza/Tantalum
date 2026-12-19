@@ -103,6 +103,27 @@ ssize_t tantalum_socket_sendto(
     return sendto(sockfd, buf, len, flags, dest_addr, addrlen);
 }
 
+ssize_t tantalum_socket_recvfrom(
+    int sockfd,
+    void *buf,
+    size_t len,
+    int flags,
+    struct sockaddr *src_addr,
+    socklen_t *addrlen
+) {
+    if (sockfd < 0 || (len > 0 && buf == NULL)) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    if (src_addr != NULL && (addrlen == NULL || *addrlen == 0)) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    return recvfrom(sockfd, buf, len, flags, src_addr, addrlen);
+}
+
 int tantalum_socket_get_local_address(
     int socket_fd,
     struct sockaddr *address,
